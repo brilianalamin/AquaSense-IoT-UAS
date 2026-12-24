@@ -1,0 +1,404 @@
+[
+  {
+    "id": "tab_aquasense",
+    "type": "tab",
+    "label": "AquaSense IoT",
+    "disabled": false,
+    "info": "Monitoring data simulasi melalui MQTT Mosquitto."
+  },
+  {
+    "id": "mqtt_broker_cfg",
+    "type": "mqtt-broker",
+    "name": "Mosquitto AquaSense",
+    "broker": "mosquitto",
+    "port": "1883",
+    "clientid": "nodered-aquasense",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": ""
+  },
+  {
+    "id": "mqtt_in_aqua",
+    "type": "mqtt in",
+    "z": "tab_aquasense",
+    "name": "Terima data AquaSense",
+    "topic": "aquasense/monitoring",
+    "qos": "1",
+    "datatype": "auto-detect",
+    "broker": "mqtt_broker_cfg",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 140,
+    "wires": [
+      [
+        "json_aqua",
+        "debug_aqua"
+      ]
+    ]
+  },
+  {
+    "id": "json_aqua",
+    "type": "json",
+    "z": "tab_aquasense",
+    "name": "Parse JSON",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "x": 380,
+    "y": 140,
+    "wires": [
+      [
+        "function_aqua"
+      ]
+    ]
+  },
+  {
+    "id": "debug_aqua",
+    "type": "debug",
+    "z": "tab_aquasense",
+    "name": "Data MQTT masuk",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 390,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "function_aqua",
+    "type": "function",
+    "z": "tab_aquasense",
+    "name": "Siapkan nilai dashboard",
+    "func": "const d = msg.payload || {};\\nconst touch = Number(d.nilai_touch || 0);\\nconst status = d.status || 'TIDAK ADA DATA';\\nconst suhu = Number(d.suhu_simulasi || 0);\\nconst kelembapan = Number(d.kelembapan_simulasi || 0);\\nconst time = d.timestamp || new Date().toISOString();\\nconst m1 = {payload: touch, topic: 'Nilai Touch'};\\nconst m2 = {payload: touch, topic: 'Grafik Sensor Touch', timestamp: new Date()};\\nconst m3 = {payload: status, topic: 'Status Sensor'};\\nconst m4 = {payload: suhu, topic: 'Suhu Simulasi'};\\nconst m5 = {payload: kelembapan, topic: 'Kelembapan Simulasi'};\\nreturn [m1,m2,m3,m4,m5];",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 600,
+    "y": 140,
+    "wires": [
+      [
+        "gauge_touch"
+      ],
+      [
+        "chart_touch"
+      ],
+      [
+        "text_status"
+      ],
+      [
+        "gauge_temp"
+      ],
+      [
+        "gauge_humidity"
+      ]
+    ]
+  },
+  {
+    "id": "ui_base_aqua",
+    "type": "ui-base",
+    "name": "AquaSense Dashboard",
+    "path": "/dashboard",
+    "appIcon": "",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "headerContent": "page",
+    "navigationStyle": "default",
+    "title": "AquaSense Monitoring",
+    "showReconnectNotification": true,
+    "notificationDisplayTime": 1,
+    "showDisconnectNotification": true,
+    "allowInstall": false
+  },
+  {
+    "id": "ui_theme_aqua",
+    "type": "ui-theme",
+    "name": "AquaSense Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#1565c0",
+      "bgPage": "#f4f7fb",
+      "groupBg": "#ffffff",
+      "groupOutline": "#d9e2ef"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "ui_page_aqua",
+    "type": "ui-page",
+    "name": "Monitoring",
+    "ui": "ui_base_aqua",
+    "path": "/monitoring",
+    "icon": "dashboard",
+    "layout": "grid",
+    "theme": "ui_theme_aqua",
+    "breakpoints": [
+      {
+        "name": "Default",
+        "px": "0",
+        "cols": "3"
+      },
+      {
+        "name": "Tablet",
+        "px": "576",
+        "cols": "6"
+      },
+      {
+        "name": "小",
+        "px": "768",
+        "cols": "8"
+      },
+      {
+        "name": "Large",
+        "px": "1024",
+        "cols": "12"
+      }
+    ],
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "ui_group_aqua",
+    "type": "ui-group",
+    "name": "Monitoring Sensor",
+    "page": "ui_page_aqua",
+    "width": "6",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "gauge_touch",
+    "type": "ui-gauge",
+    "z": "tab_aquasense",
+    "name": "Nilai Touch",
+    "group": "ui_group_aqua",
+    "order": 1,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Nilai Touch",
+    "alwaysShowTitle": true,
+    "units": "nilai",
+    "icon": "touch_app",
+    "prefix": "",
+    "suffix": "",
+    "decimals": 0,
+    "min": 1000,
+    "max": 2000,
+    "colors": [
+      "#22c55e",
+      "#eab308",
+      "#ef4444"
+    ],
+    "seg1": 1700,
+    "seg2": 1800,
+    "diff": false,
+    "className": "",
+    "x": 850,
+    "y": 100,
+    "wires": [
+      []
+    ],
+    "segments": [
+      {
+        "color": "#22c55e",
+        "from": 1000,
+        "to": 1700
+      },
+      {
+        "color": "#eab308",
+        "from": 1700,
+        "to": 1800
+      },
+      {
+        "color": "#ef4444",
+        "from": 1800,
+        "to": 2000
+      }
+    ]
+  },
+  {
+    "id": "chart_touch",
+    "type": "ui-chart",
+    "z": "tab_aquasense",
+    "group": "ui_group_aqua",
+    "name": "Grafik Sensor Touch",
+    "label": "Grafik Sensor Touch",
+    "order": 2,
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisLabel": "Waktu",
+    "xAxisProperty": "timestamp",
+    "xAxisPropertyType": "msg",
+    "xAxisType": "time",
+    "xAxisFormat": "HH:mm:ss",
+    "yAxisLabel": "Nilai Touch",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "1000",
+    "ymax": "2000",
+    "action": "append",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": false,
+    "removeOlder": 5,
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#1565c0"
+    ],
+    "width": "6",
+    "height": "4",
+    "className": "",
+    "interpolation": "linear",
+    "x": 850,
+    "y": 180,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "text_status",
+    "type": "ui-text",
+    "z": "tab_aquasense",
+    "group": "ui_group_aqua",
+    "name": "Status Sensor",
+    "label": "Status Sensor",
+    "order": 3,
+    "width": "3",
+    "height": "1",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#333333",
+    "wrapText": true,
+    "x": 850,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "gauge_temp",
+    "type": "ui-gauge",
+    "z": "tab_aquasense",
+    "name": "Suhu Simulasi",
+    "group": "ui_group_aqua",
+    "order": 4,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Suhu Simulasi",
+    "alwaysShowTitle": true,
+    "units": "°C",
+    "icon": "thermometer",
+    "prefix": "",
+    "suffix": "",
+    "decimals": 1,
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#22c55e",
+      "#eab308",
+      "#ef4444"
+    ],
+    "seg1": 30,
+    "seg2": 38,
+    "diff": false,
+    "className": "",
+    "x": 850,
+    "y": 340,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "gauge_humidity",
+    "type": "ui-gauge",
+    "z": "tab_aquasense",
+    "name": "Kelembapan Simulasi",
+    "group": "ui_group_aqua",
+    "order": 5,
+    "width": "3",
+    "height": "3",
+    "gtype": "gauge-half",
+    "gstyle": "needle",
+    "title": "Kelembapan Simulasi",
+    "alwaysShowTitle": true,
+    "units": "%",
+    "icon": "water_percent",
+    "prefix": "",
+    "suffix": "",
+    "decimals": 1,
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#22c55e",
+      "#eab308",
+      "#ef4444"
+    ],
+    "seg1": 40,
+    "seg2": 75,
+    "diff": false,
+    "className": "",
+    "x": 880,
+    "y": 420,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "link_note",
+    "type": "comment",
+    "z": "tab_aquasense",
+    "name": "Dashboard dibuka di http://localhost:1880/dashboard/monitoring",
+    "info": "Install @flowfuse/node-red-dashboard sebelum deploy/import flow.",
+    "x": 340,
+    "y": 300,
+    "wires": []
+  }
+]
